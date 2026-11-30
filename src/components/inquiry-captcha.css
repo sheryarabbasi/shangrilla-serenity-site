@@ -1,0 +1,10 @@
+.inquiry-captcha {
+  --altcha-color-base: hsl(var(--card));
+  --altcha-color-border: hsl(var(--border));
+  --altcha-color-text: hsl(var(--card-foreground));
+  --altcha-color-border-focus: hsl(var(--ring));
+  --altcha-color-error-text: hsl(var(--destructive));
+  --altcha-color-footer-bg: hsl(var(--muted));
+  --altcha-max-width: 100%;
+  --altcha-border-radius: 6px;
+}

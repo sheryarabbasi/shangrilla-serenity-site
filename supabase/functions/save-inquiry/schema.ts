@@ -5,4 +5,5 @@ export const inquirySchema = z.object({
   email: z.string().trim().email().max(255),
   phone: z.string().trim().min(5).max(30),
   message: z.string().trim().max(1000).optional(),
+  captcha: z.string().min(1).max(2048),
 });

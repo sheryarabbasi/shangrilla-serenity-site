@@ -41,6 +41,21 @@ export type Database = {
         }
         Relationships: []
       }
+      used_captcha_challenges: {
+        Row: {
+          expires_at: string
+          signature: string
+        }
+        Insert: {
+          expires_at: string
+          signature: string
+        }
+        Update: {
+          expires_at?: string
+          signature?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

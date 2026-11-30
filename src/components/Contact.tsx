@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { useState } from "react";
 import { z } from "zod";
 import { submitInquiry } from "@/lib/submit-inquiry";
+import { InquiryCaptcha } from "./InquiryCaptcha";
 
 const inquirySchema = z.object({
   name: z.string().trim().min(1, "Please enter your name").max(100),
@@ -16,6 +17,8 @@ const inquirySchema = z.object({
 
 const Contact = () => {
   const [sending, setSending] = useState(false);
+  const [captcha, setCaptcha] = useState("");
+  const [captchaVersion, setCaptchaVersion] = useState(0);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -26,6 +29,10 @@ const Contact = () => {
       toast.error(parsed.error.issues[0].message);
       return;
     }
+    if (!captcha) {
+      toast.error("Please complete the CAPTCHA verification.");
+      return;
+    }
     const { name, email, phone, message } = parsed.data;
     if (!name || !email || !phone) {
       toast.error("Please enter your name, email and phone number.");
@@ -33,7 +40,7 @@ const Contact = () => {
     }
     setSending(true);
     try {
-      const result = await submitInquiry({ name, email, phone, message });
+      const result = await submitInquiry({ name, email, phone, message, captcha });
       if (result.emailed) {
         toast.success("Thank you! Your inquiry has been received.");
       } else {
@@ -44,6 +51,8 @@ const Contact = () => {
       toast.error("Sorry, your inquiry could not be sent. Please call or WhatsApp us.");
     } finally {
       setSending(false);
+      setCaptcha("");
+      setCaptchaVersion((version) => version + 1);
     }
   };
 
@@ -119,6 +128,7 @@ const Contact = () => {
                 </label>
                 <Input 
                   id="name" name="name" 
+                  maxLength={100}
                   required 
                   placeholder="Your name"
                   className="bg-background border-border"
@@ -131,6 +141,7 @@ const Contact = () => {
                 </label>
                 <Input 
                   id="email" name="email" 
+                  maxLength={255}
                   type="email" 
                   required 
                   placeholder="your@email.com"
@@ -144,6 +155,7 @@ const Contact = () => {
                 </label>
                 <Input 
                   id="phone" name="phone" 
+                  maxLength={30}
                   type="tel" 
                   required 
                   placeholder="+92 XXX XXXXXXX"
@@ -157,16 +169,18 @@ const Contact = () => {
                 </label>
                 <Textarea 
                   id="message" name="message" 
+                  maxLength={1000}
                   rows={4}
                   placeholder="Tell us about your visit..."
                   className="bg-background border-border resize-none"
                 />
               </div>
 
+              <InquiryCaptcha key={captchaVersion} onChange={setCaptcha} />
               <Button 
                 type="submit" 
                 className="w-full bg-primary text-primary-foreground hover:bg-primary/90 transition-smooth text-lg py-6"
-                disabled={sending}
+                disabled={sending || !captcha}
               >
                 {sending ? "Sending..." : "Send Inquiry"}
               </Button>

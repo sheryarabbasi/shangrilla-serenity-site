@@ -2,3 +2,4 @@
 - Store contact inquiries through the write-only Cloud function before the existing browser FormSubmit relay; durable storage must survive email failures, and inquiry records must never be publicly readable.
 - Supply public Cloud connection settings in the GitHub Pages build workflow because its runner has no sandbox environment; never put privileged credentials in this workflow.
 - Use a locally bundled ALTCHA checkbox with signed, expiring challenges and private atomic replay protection in the inquiry function; verification must precede storage and email so direct requests cannot bypass CAPTCHA.
+- Keep package-lock.json in sync with package.json on every dependency change: the GitHub Pages workflow installs with `npm ci`, which aborts on any drift and silently stops the live site from updating.
